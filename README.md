@@ -52,24 +52,24 @@ IMPORTANT: To change a photo or an event image, give the new file a new name. Th
 
 ```json
 {
-  "id": "isfahan-si-o-se-pol",
-  "image": "backgrounds/isfahan-si-o-se-pol.webp",
-  "position": "center",
-  "place": { "fa": "سی‌وسه‌پل", "en": "Si-o-se-pol" },
-  "region": { "fa": "اصفهان، ایران", "en": "Isfahan, Iran" },
+  "id": "badalona-pont-del-petroli-sunset",
+  "image": "backgrounds/badalona-pont-del-petroli-sunset.webp",
+  "position": "center 40%",
+  "place": { "fa": "پونت دل پترولی (اسکله نفت)", "en": "Pont del Petroli" },
+  "region": { "fa": "بادالونا، کاتالونیا، اسپانیا", "en": "Badalona, Catalonia, Spain" },
   "description": {
-    "fa": "طاق‌های روشن سی‌وسه‌پل در شب و بازتاب آن‌ها در آب زاینده‌رود.",
-    "en": "The lit arches of the Si-o-se-pol bridge at night, reflected in the Zayanderud river."
+    "fa": "غروب ساحل استاسیون بادالونا؛ اسکله‌ی قدیمی بارگیری نفت امروز گذرگاهی برای قدم زدن روی دریاست.",
+    "en": "Sunset at Platja de l'Estació. The old oil-loading pier is now a walkway over the sea."
   },
-  "credit": "Photo: Reza Haji-pour · CC BY 3.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Si-o-se-Pol.jpg"
+  "credit": "Photo: Enric · CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:01_Platja_de_l%27Estaci%C3%B3_al_capvespre_(Badalona),_al_fons_el_pont_del_Petroli.jpg"
 }
 ```
 
 - `place` and `region`: the page writes them over the photo, in the bottom-right corner.
 - `description`: optional. One or two lines about the photo (a maximum of 160 characters). The page writes it under the location.
 - `position`: the CSS `object-position` of the photo. Use it to keep the important part visible on wide screens, for example `center 40%`.
-- `credit` and `source`: required. All current photos come from Wikimedia Commons, and their licenses (CC BY and CC BY-SA) require the name of the photographer and the license.
+- `credit` and `source`: required. Most photos come from Wikimedia Commons. Their licenses (CC BY and CC BY-SA) require the name of the photographer and the license; for a CC0 photo, give the name anyway.
 
 To add a photo, convert it to WebP with 2560 px width and approximately 400 KB, add an entry to `backgrounds.json`, and run `node scripts/validate.mjs`. With [cwebp](https://developers.google.com/speed/webp/docs/cwebp): `cwebp -size 400000 -pass 6 -m 6 -resize 2560 0 -metadata none in.jpg -o backgrounds/name.webp`. The `-metadata none` option removes the camera data (such as GPS) from the file.
 
