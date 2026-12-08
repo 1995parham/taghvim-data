@@ -222,6 +222,19 @@
         "fa": "دومین روز تعطیل عید فطر (۲ شوال ۱۴۴۹).",
         "en": "The second day of the Eid al-Fitr holiday, 2 Shawwal 1449."
       }
+    },
+    {
+      "id": "khamenei-commemoration-1406",
+      "jalali": "1406-12-09",
+      "holiday": false,
+      "title": {
+        "fa": "سالروز شهادت آیت‌الله سیدعلی حسینی خامنه‌ای",
+        "en": "Commemoration of Ayatollah Sayyid Ali Khamenei"
+      },
+      "description": {
+        "fa": "مناسبت تقویم رسمی ۱۴۰۶: یادبود آیت‌الله خامنه‌ای و جمعی دیگر که در یک حمله جان باختند.",
+        "en": "An occasion of the official calendar of 1406: the anniversary of the death of Ayatollah Khamenei and others in an attack."
+      }
     }
   ]
 }
