@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Validates recurring.json and years/*.json. Run from the repository root:
+// Validates the event sets (iran/, spain/), backgrounds.json and hijri.json. Run from the repository root:
 //   node scripts/validate.mjs
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -8,6 +8,12 @@ const root = process.cwd();
 const errors = [];
 const warnings = [];
 const MAX_DESC = 160; // about two lines in the popup
+const LANGS = ['fa', 'en', 'es'];
+// Each event set has recurring.json and years/<year>.json. The year of a year file is in this calendar.
+const SETS = [
+  { dir: 'iran', yearCalendar: 'jalali' },
+  { dir: 'spain', yearCalendar: 'gregorian' },
+];
 
 const isLeapGregorian = (y) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
 const gDays = (y, m) => [31, isLeapGregorian(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
@@ -38,14 +44,22 @@ function checkText(file, ev, field, required) {
   }
   const values = typeof v === 'string' ? [v] : Object.values(v);
   if (!values.length || values.some((s) => typeof s !== 'string' || !s.trim())) {
-    errors.push(`${file} ${ev.id}: ${field} must be a string or { fa, en }`);
+    errors.push(`${file} ${ev.id}: ${field} must be a string or { fa, en, es }`);
+  }
+  if (typeof v === 'object') {
+    const extra = Object.keys(v).filter((k) => !LANGS.includes(k));
+    if (extra.length) errors.push(`${file} ${ev.id}: ${field} has unknown languages: ${extra.join(', ')}`);
+    const missing = LANGS.filter((k) => !(k in v));
+    if (missing.length) warnings.push(`${file} ${ev.id}: ${field} has no text in ${missing.join(', ')}`);
   }
   if (field === 'description' && values.some((s) => s.length > MAX_DESC)) {
     warnings.push(`${file} ${ev.id}: description is longer than ${MAX_DESC} characters (keep it to 1-2 lines)`);
   }
 }
 
-function checkFile(rel, recurring) {
+// yearCalendar is null for recurring.json, else the calendar of the year in the file name.
+function checkFile(rel, yearCalendar) {
+  const recurring = !yearCalendar;
   let data;
   try {
     data = JSON.parse(readFileSync(join(root, rel), 'utf8'));
@@ -67,8 +81,8 @@ function checkFile(rel, recurring) {
     if (ids.has(ev.id)) errors.push(`${rel}: duplicate id ${ev.id}`);
     ids.add(ev.id);
     checkDate(rel, ev, recurring);
-    if (!recurring && ev.jalali && !ev.jalali.startsWith(`${data.year}-`)) {
-      errors.push(`${rel} ${ev.id}: jalali date is not in year ${data.year}`);
+    if (!recurring && ev[yearCalendar] && !String(ev[yearCalendar]).startsWith(`${data.year}-`)) {
+      errors.push(`${rel} ${ev.id}: ${yearCalendar} date is not in year ${data.year}`);
     }
     checkText(rel, ev, 'title', true);
     checkText(rel, ev, 'description', false);
@@ -80,10 +94,12 @@ function checkFile(rel, recurring) {
   console.log(`✓ ${rel}: ${data.events.length} events`);
 }
 
-checkFile('recurring.json', true);
-if (existsSync(join(root, 'years'))) {
-  for (const f of readdirSync(join(root, 'years')).filter((n) => /^\d{4}\.json$/.test(n)).sort()) {
-    checkFile(`years/${f}`, false);
+for (const { dir, yearCalendar } of SETS) {
+  checkFile(`${dir}/recurring.json`, null);
+  const years = join(root, dir, 'years');
+  if (!existsSync(years)) continue;
+  for (const f of readdirSync(years).filter((n) => /^\d{4}\.json$/.test(n)).sort()) {
+    checkFile(`${dir}/years/${f}`, yearCalendar);
   }
 }
 

@@ -67,6 +67,9 @@
         },
         "en": {
           "type": "string"
+        },
+        "es": {
+          "type": "string"
         }
       },
       "required": [

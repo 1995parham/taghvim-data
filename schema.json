@@ -1,11 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Taghvim events file",
+  "description": "An event file of one event set: iran/ or spain/. recurring.json has events on the same day each year. years/<year>.json has the events of one year: a Jalali year in iran/years/, a Gregorian year in spain/years/.",
   "type": "object",
   "required": ["events"],
   "properties": {
     "$schema": { "type": "string" },
-    "year": { "type": "integer", "description": "Jalali year. Required in years/<year>.json." },
+    "year": { "type": "integer", "description": "Required in a year file, and the same as its file name: the Jalali year in iran/years/<year>.json, the Gregorian year in spain/years/<year>.json." },
     "events": {
       "type": "array",
       "items": {
@@ -39,7 +40,7 @@
         { "type": "string" },
         {
           "type": "object",
-          "properties": { "fa": { "type": "string" }, "en": { "type": "string" } },
+          "properties": { "fa": { "type": "string" }, "en": { "type": "string" }, "es": { "type": "string" } },
           "minProperties": 1,
           "additionalProperties": false
         }
