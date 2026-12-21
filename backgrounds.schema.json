@@ -29,7 +29,8 @@
           },
           "image": {
             "type": "string",
-            "description": "backgrounds/<name>.webp or an https URL."
+            "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!(.*/)?\\.{1,2}(/|$))",
+            "description": "backgrounds/<name>.webp: a path in this repository. The extension loads no image from another server."
           },
           "position": {
             "type": "string",

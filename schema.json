@@ -28,7 +28,7 @@
           "holiday": { "type": "boolean", "default": false },
           "title": { "$ref": "#/$defs/text" },
           "description": { "$ref": "#/$defs/text" },
-          "image": { "type": "string", "description": "Repo-relative path (images/x.jpg) or an https URL." }
+          "image": { "type": "string", "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!(.*/)?\\.{1,2}(/|$))", "description": "A path in this repository (images/x.jpg). The extension loads no image from another server." }
         },
         "additionalProperties": false
       }

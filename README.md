@@ -42,7 +42,7 @@ The events are in two sets. Each set has its own folder with the same layout. Th
 - `jalali` or `gregorian`: use one of them. Use `MM-DD` in `recurring.json`. Use `YYYY-MM-DD` in a year file. In a year file of `iran/`, a `jalali` date must be in the year of the file. In a year file of `spain/`, a `gregorian` date must be in the year of the file.
 - `holiday`: `true` makes the day red in the calendar. In `spain/`, use `true` only for a day that is a public holiday in Barcelona in that year.
 - `title` and `description`: a string, or an object with `fa` (Persian), `en` (English), and `es` (Spanish). Write all three; the check warns when one is missing. Keep the description to one or two lines (a maximum of 160 characters).
-- `image`: optional. A path in this repository (`images/x.png`) or an `https://` URL.
+- `image`: optional. A path in this repository (`images/x.png`). The extension does not load an image from another server, to keep its privacy policy.
 
 ## Add the lunar holidays of a year
 

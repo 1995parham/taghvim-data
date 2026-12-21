@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Validates the event sets (iran/, spain/), backgrounds.json and hijri.json. Run from the repository root:
 //   node scripts/validate.mjs
-import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, statSync, lstatSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = process.cwd();
@@ -57,6 +57,18 @@ function checkText(file, ev, field, required) {
   }
 }
 
+// The extension loads only images in this repository (no URL, no "..", no symlink), so check the same.
+function imageProblem(image) {
+  if (typeof image !== 'string' || /^[a-z][a-z0-9+.-]*:/i.test(image) || image.startsWith('/')
+    || image.split('/').some((part) => part === '..' || part === '.')) {
+    return `image must be a path in this repository: ${image}`;
+  }
+  const path = join(root, image);
+  if (!existsSync(path)) return `image not found: ${image}`;
+  if (lstatSync(path).isSymbolicLink()) return `image is a symlink, which the build refuses: ${image}`;
+  return null;
+}
+
 // yearCalendar is null for recurring.json, else the calendar of the year in the file name.
 function checkFile(rel, yearCalendar) {
   const recurring = !yearCalendar;
@@ -87,8 +99,9 @@ function checkFile(rel, yearCalendar) {
     checkText(rel, ev, 'title', true);
     checkText(rel, ev, 'description', false);
     if (ev.holiday != null && typeof ev.holiday !== 'boolean') errors.push(`${rel} ${ev.id}: holiday must be true/false`);
-    if (ev.image && !/^https:\/\//.test(ev.image) && !existsSync(join(root, ev.image))) {
-      errors.push(`${rel} ${ev.id}: image not found: ${ev.image}`);
+    if (ev.image) {
+      const problem = imageProblem(ev.image);
+      if (problem) errors.push(`${rel} ${ev.id}: ${problem}`);
     }
   }
   console.log(`✓ ${rel}: ${data.events.length} events`);
@@ -124,11 +137,8 @@ function checkBackgrounds() {
     if (ids.has(b.id)) errors.push(`${rel}: duplicate id ${b.id}`);
     ids.add(b.id);
     if (!b.image) errors.push(`${rel} ${id}: missing image`);
-    else if (!/^https:\/\//.test(b.image)) {
-      const path = join(root, b.image);
-      if (!existsSync(path)) errors.push(`${rel} ${id}: image not found: ${b.image}`);
-      else if (statSync(path).size > 600 * 1024) warnings.push(`${rel} ${id}: image is larger than 600 KB (see CONTRIBUTING.md)`);
-    }
+    else if (imageProblem(b.image)) errors.push(`${rel} ${id}: ${imageProblem(b.image)}`);
+    else if (statSync(join(root, b.image)).size > 600 * 1024) warnings.push(`${rel} ${id}: image is larger than 600 KB (see CONTRIBUTING.md)`);
     for (const f of ['place', 'region']) checkText(rel, { ...b, id }, f, true);
     checkText(rel, { ...b, id }, 'description', false);
     if (!b.credit) errors.push(`${rel} ${id}: missing credit (photo licenses require it)`);
